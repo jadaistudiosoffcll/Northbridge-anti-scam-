@@ -1,0 +1,6 @@
+{
+  "name": "Northbridge Intelligence",
+  "description": "A specialized scam-awareness and incident-reporting services marketplace connecting victims with vetted anti-fraud experts, digital forensics analysts, and legal advisors under secure credit-backed escrow contracts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
