@@ -77,7 +77,7 @@ export default function OnboardingTour() {
     }
   ];
 
-  if (!user || !run) return null;
+  if (!user || !run || !JoyrideComponent) return null;
 
   return (
     <JoyrideComponent

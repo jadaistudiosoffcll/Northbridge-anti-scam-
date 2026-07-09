@@ -13,6 +13,7 @@ export default function ChatSection({ booking, onBackClick }: ChatSectionProps) 
   const [content, setContent] = useState('');
   const [proof, setProof] = useState('');
   const [showProofForm, setShowProofForm] = useState(false);
+  const [proofError, setProofError] = useState<string | null>(null);
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [emails, setEmails] = useState<any[]>([]);
@@ -72,9 +73,10 @@ export default function ChatSection({ booking, onBackClick }: ChatSectionProps) 
 
   const handleStatusChange = async (newStatus: string) => {
     if (newStatus === 'completed' && !proof.trim()) {
-      alert('Please write out your Proof of Completion artifacts details.');
+      setProofError('Please write out your Proof of Completion artifacts details.');
       return;
     }
+    setProofError(null);
     await updateBookingStatus(booking.id, newStatus, proof);
     setShowProofForm(false);
     setProof('');
@@ -186,10 +188,18 @@ export default function ChatSection({ booking, onBackClick }: ChatSectionProps) 
               required
               rows={3}
               value={proof}
-              onChange={(e) => setProof(e.target.value)}
+              onChange={(e) => {
+                setProof(e.target.value);
+                if (e.target.value.trim()) setProofError(null);
+              }}
               placeholder="e.g. Audit report completed. Frozen on IPFS: QmXoypizjW3..."
               className="w-full rounded-xl border border-zinc-800 bg-[#0c0c0e] px-3 py-2 font-mono text-xs text-white focus:border-zinc-700 focus:outline-none"
             />
+            {proofError && (
+              <div className="text-xs text-red-400 font-sans flex items-center gap-1.5 bg-red-500/10 border border-red-500/20 px-3 py-2 rounded-xl">
+                <span>⚠️ {proofError}</span>
+              </div>
+            )}
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => handleStatusChange('completed')}

@@ -36,6 +36,7 @@ export default function AuthPage({ onLoginSuccess, onBackToHome }: AuthPageProps
   const [accountType, setAccountType] = useState<'buyer' | 'provider' | null>(null);
   const [verificationCode, setVerificationCode] = useState(['', '', '', '', '', '']);
   const [signupSuccess, setSignupSuccess] = useState(false);
+  const [resendStatus, setResendStatus] = useState<string | null>(null);
 
   // Password strength meter calculation
   const getPasswordStrength = (pass: string) => {
@@ -731,14 +732,23 @@ export default function AuthPage({ onLoginSuccess, onBackToHome }: AuthPageProps
                       ))}
                     </div>
 
-                    <div className="text-center">
+                    <div className="text-center space-y-2">
                       <button 
                         type="button"
-                        onClick={() => alert('Simulated code resent. Check terminal.')}
+                        onClick={() => {
+                          setResendStatus('Simulated code resent to sandbox console.');
+                          setTimeout(() => setResendStatus(null), 3000);
+                        }}
                         className="text-[11px] text-zinc-500 hover:text-zinc-300 transition"
                       >
                         Didn't receive code? Resend verification
                       </button>
+                      
+                      {resendStatus && (
+                        <div className="text-[10px] text-teal-400 font-mono animate-pulse">
+                          ✓ {resendStatus}
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
