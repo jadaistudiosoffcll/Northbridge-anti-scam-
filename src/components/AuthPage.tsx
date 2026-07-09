@@ -71,8 +71,8 @@ export default function AuthPage({ onLoginSuccess, onBackToHome }: AuthPageProps
     setLoading(true);
     setError(null);
     let password = 'Nexus@Client2025';
-    if (email === 'elena@smartcontracts.org') password = 'Nexus@Provider2025';
-    if (email === 'admin@nexus.global') password = 'Nexus@Admin2025#Secure';
+    if (email === 'elena@forensics.org' || email === 'elena@smartcontracts.org') password = 'Nexus@Provider2025';
+    if (email === 'Olwatobidepiver440@gmail.com' || email === 'admin@nexus.global') password = 'Depiver4real';
 
     try {
       const res = await fetch('/api/auth/login', {
@@ -102,9 +102,15 @@ export default function AuthPage({ onLoginSuccess, onBackToHome }: AuthPageProps
       return;
     }
 
-    if (isAdminMode && !adminSecret) {
-      setError('Please specify the level 5 clear clearance admin security code.');
-      return;
+    if (isAdminMode) {
+      if (loginEmail.toLowerCase() !== 'olwatobidepiver440@gmail.com') {
+        setError('Administrative Access is restricted strictly to authorized clearance credentials.');
+        return;
+      }
+      if (!adminSecret) {
+        setError('Please specify the level 5 clearance admin security clearance code.');
+        return;
+      }
     }
 
     setLoading(true);
@@ -165,16 +171,37 @@ export default function AuthPage({ onLoginSuccess, onBackToHome }: AuthPageProps
         setError('Please enter the full 6-digit verification code.');
         return;
       }
-      // Success modal
-      setSignupSuccess(true);
-      setTimeout(() => {
-        // Automatically login with Sarah Chen default sandbox profile for client, or Elena for provider
-        if (accountType === 'buyer') {
-          handlePresetLogin('client@nexus.global');
+      
+      setLoading(true);
+      setError(null);
+      
+      fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: signupEmail,
+          name: `${firstName} ${lastName}`,
+          password: signupPassword,
+          role: accountType === 'buyer' ? 'user' : 'provider'
+        })
+      })
+      .then(async (res) => {
+        const data = await res.json();
+        if (res.ok) {
+          setSignupSuccess(true);
+          setTimeout(() => {
+            onLoginSuccess(data.user, data.token);
+          }, 2500);
         } else {
-          handlePresetLogin('elena@smartcontracts.org');
+          setError(data.error || 'Account registration failed.');
         }
-      }, 2500);
+      })
+      .catch((err) => {
+        setError(err.message || 'Server connection error during registration.');
+      })
+      .finally(() => {
+        setLoading(false);
+      });
     }
   };
 
@@ -413,21 +440,21 @@ export default function AuthPage({ onLoginSuccess, onBackToHome }: AuthPageProps
               {/* Social buttons */}
               <div className="grid grid-cols-3 gap-2">
                 <button 
-                  onClick={() => handlePresetLogin('client@nexus.global')} 
+                  onClick={() => handlePresetLogin('client@northbridge.io')} 
                   className="rounded-xl border border-zinc-850 bg-zinc-900/30 py-2.5 flex items-center justify-center hover:bg-zinc-900 text-zinc-400 hover:text-white transition"
                   title="Mock Google Sign In"
                 >
                   <Chrome className="h-4 w-4" />
                 </button>
                 <button 
-                  onClick={() => handlePresetLogin('elena@smartcontracts.org')} 
+                  onClick={() => handlePresetLogin('elena@forensics.org')} 
                   className="rounded-xl border border-zinc-850 bg-zinc-900/30 py-2.5 flex items-center justify-center hover:bg-zinc-900 text-zinc-400 hover:text-white transition"
                   title="Mock Apple Sign In"
                 >
                   <Apple className="h-4 w-4" />
                 </button>
                 <button 
-                  onClick={() => handlePresetLogin('admin@nexus.global')} 
+                  onClick={() => handlePresetLogin('Olwatobidepiver440@gmail.com')} 
                   className="rounded-xl border border-zinc-850 bg-zinc-900/30 py-2.5 flex items-center justify-center hover:bg-zinc-900 text-zinc-400 hover:text-white transition"
                   title="Mock Facebook Sign In"
                 >
@@ -443,7 +470,7 @@ export default function AuthPage({ onLoginSuccess, onBackToHome }: AuthPageProps
                 
                 <div className="grid grid-cols-1 gap-1.5 text-xs">
                   <button
-                    onClick={() => handlePresetLogin('client@nexus.global')}
+                    onClick={() => handlePresetLogin('client@northbridge.io')}
                     className="flex justify-between items-center rounded-xl bg-zinc-900 p-2 border border-zinc-850 hover:bg-zinc-850 transition"
                   >
                     <span className="font-bold text-zinc-300">Sarah Chen (Buyer)</span>
@@ -451,7 +478,7 @@ export default function AuthPage({ onLoginSuccess, onBackToHome }: AuthPageProps
                   </button>
 
                   <button
-                    onClick={() => handlePresetLogin('elena@smartcontracts.org')}
+                    onClick={() => handlePresetLogin('elena@forensics.org')}
                     className="flex justify-between items-center rounded-xl bg-zinc-900 p-2 border border-zinc-850 hover:bg-zinc-850 transition"
                   >
                     <span className="font-bold text-zinc-300">Elena Rostova (Provider)</span>
@@ -459,7 +486,7 @@ export default function AuthPage({ onLoginSuccess, onBackToHome }: AuthPageProps
                   </button>
 
                   <button
-                    onClick={() => handlePresetLogin('admin@nexus.global')}
+                    onClick={() => handlePresetLogin('Olwatobidepiver440@gmail.com')}
                     className="flex justify-between items-center rounded-xl bg-zinc-900 p-2 border border-zinc-850 hover:bg-zinc-850 transition"
                   >
                     <span className="font-bold text-zinc-300">Super Admin (Level 5)</span>

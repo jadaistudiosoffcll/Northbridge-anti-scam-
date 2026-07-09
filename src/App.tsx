@@ -9,6 +9,7 @@ import CreateService from './components/CreateService';
 import LandingPage from './components/LandingPage';
 import AuthPage from './components/AuthPage';
 import ServiceDetailModal from './components/ServiceDetailModal';
+import ProfileView from './components/ProfileView';
 import { Service } from './types';
 import { Search, Compass, Briefcase, ChevronRight, MessageSquare, Info, Sparkles, AlertCircle, X } from 'lucide-react';
 import ScamAlertWidget from './components/ScamAlertWidget';
@@ -298,6 +299,8 @@ export default function App() {
             )}
 
             {activeView === 'create-service' && <CreateService />}
+
+            {activeView === 'profile' && <ProfileView />}
 
             {activeView === 'admin' && <AdminPanel />}
           </main>

@@ -1,12 +1,31 @@
 import React, { useState } from 'react';
 import { Service } from '../types';
 import { useAppStore } from '../store';
-import { ShieldAlert, Flag, User, Check, AlertCircle } from 'lucide-react';
+import { ShieldAlert, Flag, User, Check, AlertCircle, Star } from 'lucide-react';
 
 export interface ServiceCardProps {
   service: Service;
   onBookClick: (service: Service) => void;
 }
+
+export const getServiceTrustMetrics = (serviceId: string) => {
+  switch (serviceId) {
+    case 'srv-1':
+      return { score: 4.9, jobs: 32 };
+    case 'srv-2':
+      return { score: 4.8, jobs: 21 };
+    case 'srv-3':
+      return { score: 4.7, jobs: 14 };
+    case 'srv-4':
+      return { score: 4.9, jobs: 11 };
+    default:
+      // Consistent seeded metrics for any dynamically created custom services based on ID length or consistent hashing
+      const hash = serviceId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+      const jobs = (hash % 15) + 3; // 3 to 17 completed jobs
+      const score = 4.5 + ((hash % 6) / 10); // 4.5 to 5.0 rating
+      return { score, jobs };
+  }
+};
 
 const ServiceCard: React.FC<ServiceCardProps> = ({ service, onBookClick }) => {
   const { user, flagService } = useAppStore();
@@ -47,6 +66,16 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, onBookClick }) => {
             {service.category}
           </span>
 
+          {(() => {
+            const metrics = getServiceTrustMetrics(service.id);
+            return (
+              <span className="absolute left-3 bottom-3 flex items-center gap-1 rounded-md border border-emerald-500/30 bg-black/60 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-400 uppercase tracking-widest backdrop-blur-sm">
+                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                <span>{metrics.score.toFixed(1)} TRUST</span>
+              </span>
+            );
+          })()}
+
           <button
             onClick={handleFlag}
             className={`absolute right-3 top-3 flex items-center justify-center rounded-xl p-2 transition backdrop-blur-md ${
@@ -65,8 +94,23 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, onBookClick }) => {
           {service.title}
         </h3>
 
+        {/* Trust Metrics: Rating & Completed Jobs */}
+        {(() => {
+          const metrics = getServiceTrustMetrics(service.id);
+          return (
+            <div className="mt-2 flex items-center gap-2 font-sans text-xs">
+              <div className="flex items-center gap-1">
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                <span className="font-bold text-zinc-200">{metrics.score.toFixed(1)}</span>
+              </div>
+              <span className="text-zinc-700 font-sans">•</span>
+              <span className="text-teal-400/95 font-medium">{metrics.jobs} completed jobs</span>
+            </div>
+          );
+        })()}
+
         {/* Description */}
-        <p className="mt-2 line-clamp-3 font-sans text-xs leading-relaxed text-zinc-400">
+        <p className="mt-2.5 line-clamp-3 font-sans text-xs leading-relaxed text-zinc-400">
           {service.description}
         </p>
       </div>

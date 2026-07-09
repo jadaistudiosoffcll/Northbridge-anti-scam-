@@ -153,6 +153,7 @@ export default function Navigation() {
     { id: 'marketplace', label: 'Vetted Services', icon: LayoutGrid, minLevel: 1 },
     { id: 'bookings', label: 'Case Contracts', icon: Briefcase, minLevel: 2 },
     { id: 'create-service', label: 'Publish Capability', icon: FilePlus2, minLevel: 3 },
+    { id: 'profile', label: 'Clearance Profile', icon: UserIcon, minLevel: 2 },
     { id: 'admin', label: 'Throne Room (Admin)', icon: ShieldAlert, minLevel: 4 },
   ];
 

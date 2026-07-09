@@ -162,14 +162,28 @@ app.post('/api/auth/register', (req, res) => {
   }
 
   const roleLevel = role === 'provider' ? 3 : 2; // provider (3) or standard user (2)
+  
+  const avatars = [
+    "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80",
+    "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80",
+    "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80",
+    "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80",
+    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
+    "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80",
+    "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&q=80",
+    "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80"
+  ];
+  const avatarIdx = Math.abs(name.split('').reduce((acc: number, char: string) => acc + char.charCodeAt(0), 0)) % avatars.length;
+  const beautifulAvatar = avatars[avatarIdx];
+
   const newUser: User = {
     id: `user-${crypto.randomUUID().substring(0, 8)}`,
     email,
     name,
-    avatar: `https://api.dicebear.com/7.x/identicon/svg?seed=${encodeURIComponent(name)}`,
+    avatar: beautifulAvatar,
     role: role === 'provider' ? 'provider' : 'user',
     role_level: roleLevel,
-    wallet_balance: 0, // Users must subscribe to receive monthly credits
+    wallet_balance: 1500, // Pre-fund with 1500 credits to allow testing marketplace features instantly!
     stripe_connect_id: role === 'provider' ? `acct_${crypto.randomUUID().substring(0, 10)}` : null,
     created_at: new Date().toISOString()
   };

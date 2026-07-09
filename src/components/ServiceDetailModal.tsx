@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Service } from '../types';
 import { useAppStore } from '../store';
+import { getServiceTrustMetrics } from './ServiceCard';
 import { 
   Star, ShieldCheck, Clock, User, Check, X, Calendar as CalendarIcon, 
   ChevronDown, ChevronRight, MessageSquare, CreditCard, Award, Sparkles,
@@ -121,11 +122,16 @@ export default function ServiceDetailModal({ service, onClose, onBookClick }: Se
               <span className="bg-zinc-900 border border-zinc-800 px-2.5 py-0.5 rounded font-mono uppercase text-[9px] font-bold text-zinc-300">
                 {service.category}
               </span>
-              <div className="flex items-center text-amber-400 gap-1">
-                <Star className="h-4 w-4 fill-current" />
-                <span className="text-white font-bold font-sans">5.0</span>
-                <span>(123 reviews)</span>
-              </div>
+              {(() => {
+                const metrics = getServiceTrustMetrics(service.id);
+                return (
+                  <div className="flex items-center text-amber-400 gap-1">
+                    <Star className="h-4 w-4 fill-current" />
+                    <span className="text-white font-bold font-sans">{metrics.score.toFixed(1)}</span>
+                    <span className="text-zinc-400">({metrics.jobs} completed cases)</span>
+                  </div>
+                );
+              })()}
               <span>•</span>
               <span className="text-zinc-500">Listed on {new Date(service.created_at || '2026-01-01').toLocaleDateString()}</span>
             </div>

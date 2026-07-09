@@ -10,7 +10,7 @@ interface AppState {
   scamAlerts: ScamAlert[];
   urgentAlert: { message: string; is_active: boolean } | null;
   anonymousReports: AnonymousReport[];
-  activeView: 'marketplace' | 'bookings' | 'create-service' | 'admin';
+  activeView: 'marketplace' | 'bookings' | 'create-service' | 'admin' | 'profile';
   selectedBookingId: string | null;
   configStatus: {
     supabaseConfigured: boolean;
@@ -25,7 +25,7 @@ interface AppState {
 
   // Actions
   setAuth: (user: User | null, token: string | null) => void;
-  setActiveView: (view: 'marketplace' | 'bookings' | 'create-service' | 'admin') => void;
+  setActiveView: (view: 'marketplace' | 'bookings' | 'create-service' | 'admin' | 'profile') => void;
   setSelectedBookingId: (id: string | null) => void;
   fetchConfig: () => Promise<void>;
   fetchServices: (search?: string, category?: string) => Promise<void>;
