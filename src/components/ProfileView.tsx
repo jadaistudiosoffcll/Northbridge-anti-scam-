@@ -9,8 +9,10 @@ import {
 } from 'lucide-react';
 
 export default function ProfileView() {
-  const { user, services, subscribeToTier } = useAppStore();
+  const { user, services, bookings, setActiveView, becomeProvider } = useAppStore();
   const [rotated, setRotated] = useState(false);
+  const [upgrading, setUpgrading] = useState(false);
+  const [upgradeError, setUpgradeError] = useState<string | null>(null);
   const [logs, setLogs] = useState([
     { id: 1, time: '11:42:09 UTC', event: 'Cryptographic session key rotated (AES-256-GCM)', status: 'SECURE' },
     { id: 2, time: '11:40:55 UTC', event: 'Secure multi-party computation node handshake', status: 'COMPLETED' },
@@ -40,6 +42,12 @@ export default function ProfileView() {
   };
 
   const myServices = services.filter(s => s.provider_id === user.id);
+
+  // Filter bookings where the current user is the buyer/client
+  const myBookingsAsBuyer = bookings ? bookings.filter(b => b.buyer_id === user.id) : [];
+  const activeCasesAsBuyer = myBookingsAsBuyer.filter(b => b.status !== 'completed');
+  const completedCasesAsBuyer = myBookingsAsBuyer.filter(b => b.status === 'completed');
+  const totalLockedEscrow = activeCasesAsBuyer.reduce((sum, b) => sum + b.price, 0);
 
   // Profile-specific security hash derived from user ID
   const securityHash = user.id.toUpperCase();
@@ -185,6 +193,71 @@ export default function ProfileView() {
               ))}
             </div>
           </div>
+
+          {/* Client Dashboard Overview (visible to buyer roles) */}
+          {user.role === 'user' && (
+            <div className="rounded-3xl border border-zinc-800 bg-[#0c0c0e]/95 p-6 shadow-xl space-y-4">
+              <h4 className="font-sans text-sm font-extrabold text-white uppercase tracking-wider font-mono text-[10px] text-zinc-500 flex items-center gap-1.5 border-b border-zinc-850 pb-2">
+                <Compass className="h-4 w-4 text-teal-400" /> CLIENT CASES DASHBOARD
+              </h4>
+              <p className="font-sans text-xs text-zinc-400">
+                Monitor security contracts, escrow deposits, and real-time forensic progress.
+              </p>
+              
+              <div className="grid grid-cols-3 gap-3.5 pt-1">
+                <div className="rounded-xl border border-zinc-900 bg-zinc-950/40 p-3 text-left">
+                  <span className="font-mono text-[8px] text-zinc-500 uppercase tracking-widest block">Active Cases</span>
+                  <span className="font-sans text-lg font-black text-white block mt-1">
+                    {activeCasesAsBuyer.length}
+                  </span>
+                </div>
+                <div className="rounded-xl border border-zinc-900 bg-zinc-950/40 p-3 text-left">
+                  <span className="font-mono text-[8px] text-zinc-500 uppercase tracking-widest block">Completed</span>
+                  <span className="font-sans text-lg font-black text-emerald-400 block mt-1">
+                    {completedCasesAsBuyer.length}
+                  </span>
+                </div>
+                <div className="rounded-xl border border-zinc-900 bg-zinc-950/40 p-3 text-left">
+                  <span className="font-mono text-[8px] text-zinc-500 uppercase tracking-widest block">Escrow Stake</span>
+                  <span className="font-sans text-xs font-black text-teal-400 block mt-2">
+                    {totalLockedEscrow.toLocaleString()} CRD
+                  </span>
+                </div>
+              </div>
+
+              {myBookingsAsBuyer.length > 0 ? (
+                <div className="space-y-2 pt-2">
+                  <span className="font-mono text-[9px] text-zinc-500 uppercase tracking-widest font-bold block">
+                    Recent Case Logs
+                  </span>
+                  <div className="space-y-1.5 max-h-[140px] overflow-y-auto pr-1">
+                    {myBookingsAsBuyer.slice(0, 3).map(b => (
+                      <div key={b.id} className="p-2 rounded-lg bg-zinc-900/20 border border-zinc-850 flex justify-between items-center text-xs">
+                        <div className="min-w-0">
+                          <span className="font-sans font-bold text-zinc-200 block truncate">{b.service_title}</span>
+                          <span className="font-mono text-[9px] text-zinc-500">ID: {b.id.toUpperCase()}</span>
+                        </div>
+                        <button
+                          onClick={() => {
+                            setActiveView('bookings');
+                            const store = useAppStore.getState();
+                            store.setSelectedBookingId(b.id);
+                          }}
+                          className="rounded-lg bg-[#0e2c54]/30 hover:bg-[#1A7A7A]/20 px-2.5 py-1 text-[10px] text-teal-400 font-mono uppercase tracking-wider transition shrink-0"
+                        >
+                          View Workroom
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded-xl border border-dashed border-zinc-850 p-4 text-center">
+                  <p className="font-sans text-xs text-zinc-500">No active cases registered. Ready to deploy specialized threat defense responders.</p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Right: Premium Subscriptions & Services */}
@@ -218,6 +291,60 @@ export default function ProfileView() {
               </div>
             </div>
           </div>
+
+          {/* Become a Vetted Service Provider (visible to standard users) */}
+          {user.role === 'user' && (
+            <div className="rounded-3xl border border-[#1A7A7A]/30 bg-gradient-to-br from-[#0c0c0e] to-[#020d1d] p-6 shadow-xl space-y-4 text-left">
+              <div className="flex items-center gap-2 border-b border-zinc-850 pb-3">
+                <Sparkles className="h-4 w-4 text-teal-400" />
+                <h3 className="font-mono text-[10px] text-zinc-500 font-extrabold uppercase tracking-widest">
+                  Service Provider Activation
+                </h3>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="font-sans text-sm font-bold text-white">Transition to Vetted Specialist Profile</h4>
+                <p className="font-sans text-xs text-zinc-400 leading-relaxed">
+                  Unlock the ability to publish your digital forensic capabilities, list incident response packages, and accept security contract escrows.
+                </p>
+                
+                {upgradeError && (
+                  <div className="p-3.5 bg-red-500/10 border border-red-500/20 text-red-400 text-xs rounded-xl flex items-center gap-1.5">
+                    <span>⚠️ {upgradeError}</span>
+                  </div>
+                )}
+
+                <button
+                  onClick={async () => {
+                    setUpgrading(true);
+                    setUpgradeError(null);
+                    const success = await becomeProvider();
+                    setUpgrading(false);
+                    if (success) {
+                      // Instantly transition to the service provider page which loads well!
+                      setActiveView('create-service');
+                    } else {
+                      setUpgradeError('Failed to initialize Service Provider credentials. Please try again.');
+                    }
+                  }}
+                  disabled={upgrading}
+                  className="w-full rounded-xl bg-[#1A7A7A] hover:bg-teal-600 active:scale-[0.99] text-white py-2.5 text-center text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-2"
+                >
+                  {upgrading ? (
+                    <>
+                      <div className="h-4 w-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                      <span>Activating Profile...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Become Vetted Provider</span>
+                      <ArrowUpRight className="h-4 w-4" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Vetted listings manager if they are a provider */}
           {user.role === 'provider' && (

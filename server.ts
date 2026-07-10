@@ -223,6 +223,33 @@ app.get('/api/auth/me', (req, res) => {
   res.json({ user });
 });
 
+app.post('/api/auth/become-provider', requireAuth(2), (req, res) => {
+  const user = (req as any).user;
+  if (!user) {
+    return res.status(401).json({ error: 'Not authenticated' });
+  }
+
+  const db = readDb();
+  const dbUser = db.users.find((u: any) => u.id === user.id);
+  if (dbUser) {
+    dbUser.role = 'provider';
+    dbUser.role_level = 3;
+    if (!dbUser.stripe_connect_id) {
+      dbUser.stripe_connect_id = `acct_${crypto.randomUUID().substring(0, 10)}`;
+    }
+    writeDb(db);
+    
+    // Update local request user object as well
+    user.role = 'provider';
+    user.role_level = 3;
+    user.stripe_connect_id = dbUser.stripe_connect_id;
+    
+    res.json({ success: true, user: dbUser });
+  } else {
+    res.status(404).json({ error: 'User not found' });
+  }
+});
+
 // SERVICE ENDPOINTS
 app.get('/api/services', (req, res) => {
   const { search, category, providerId } = req.query;

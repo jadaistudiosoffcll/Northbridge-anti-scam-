@@ -37,6 +37,7 @@ interface AppState {
   updateBookingStatus: (bookingId: string, status: string, proofOfCompletion?: string) => Promise<void>;
   depositWallet: (amount: number) => Promise<void>;
   subscribeToTier: (subscriptionData: { tier: string; currency: string; paymentMethod: string; cardNumber: string; cardholderName: string }) => Promise<boolean>;
+  becomeProvider: () => Promise<boolean>;
   flagService: (serviceId: string) => Promise<void>;
 
   // Scam Alert Actions
@@ -308,6 +309,34 @@ export const useAppStore = create<AppState>((set, get) => ({
           'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify(subscriptionData)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        set({ user: data.user, error: null });
+        return true;
+      } else {
+        set({ error: data.error });
+        return false;
+      }
+    } catch (err: any) {
+      set({ error: err.message });
+      return false;
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  becomeProvider: async () => {
+    const token = get().token;
+    if (!token) return false;
+    try {
+      set({ loading: true, error: null });
+      const res = await fetch('/api/auth/become-provider', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
       });
       const data = await res.json();
       if (res.ok) {
